@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.example
+.agents
+.claude
+README.md
+CLAUDE.md
+skills-lock.json
+config/server.log

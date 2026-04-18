@@ -12,8 +12,11 @@ A Docker-based deployment for a Clone Hero multiplayer game server (v1.0.0.4080)
 # Build the server image
 docker-compose build
 
-# Start both services (game server + optional playit tunnel)
+# Start game server only
 docker-compose up -d
+
+# Start game server + internet tunnel (playit.gg)
+docker-compose --profile tunnel up -d
 
 # Stop services
 docker-compose down

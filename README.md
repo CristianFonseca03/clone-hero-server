@@ -17,7 +17,7 @@ cd clone-hero-server
 # Build the image (downloads the server binary)
 docker-compose build
 
-# Start the server
+# Start the game server
 docker-compose up -d
 ```
 
@@ -68,24 +68,24 @@ By default the server is only reachable on your local network. To expose it to t
    ```env
    PLAYIT_SECRET_KEY=your_secret_key_here
    ```
-3. Start both services:
+3. Start both services using the `tunnel` profile:
    ```bash
-   docker-compose up -d
+   docker-compose --profile tunnel up -d
    ```
-   The `playit` container shares the server's network stack and tunnels traffic automatically.
+   The `playit` container shares the server's network stack and tunnels traffic automatically. It starts only after the game server passes its health check.
 
 ## Architecture
 
 ```
 docker-compose.yml
-├── clone-hero-server         # Game server container
+├── clone-hero-server         # Game server container (always started)
 │   ├── Dockerfile            # Downloads CloneHero binary v1.0.0.4080
 │   ├── docker-entrypoint.sh  # Reads config/server-settings.ini → stdin → server
 │   └── config/               # Volume-mounted configuration
 │       ├── server-settings.ini
 │       └── settings.ini
 │
-└── playit                    # Optional internet tunnel
+└── playit                    # Optional internet tunnel (profile: tunnel)
     └── (network_mode: service:clone-hero-server)
 ```
 
@@ -94,6 +94,12 @@ The entrypoint script reads values from `server-settings.ini` and pipes them via
 ## Useful Commands
 
 ```bash
+# Start game server only
+docker-compose up -d
+
+# Start game server + internet tunnel
+docker-compose --profile tunnel up -d
+
 # View live server logs
 docker-compose logs -f clone-hero-server
 

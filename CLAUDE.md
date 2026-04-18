@@ -40,6 +40,16 @@ Two Docker services defined in [docker-compose.yml](docker-compose.yml):
 
 [docker-entrypoint.sh](docker-entrypoint.sh) reads `config/server-settings.ini` and pipes the values (server name, password, IP, port) via stdin to the server binary — this is how the Clone Hero server accepts its initial configuration.
 
+## Known Constraints
+
+### Base image must stay on `debian:bullseye-slim`
+
+The `ChStandaloneServer` binary is a self-contained .NET executable that was compiled against **OpenSSL 1.1**. Debian 12 (bookworm) ships only OpenSSL 3.x, which causes the binary to abort with `No usable version of libssl was found`. Do not upgrade the base image to bookworm or any other distro that lacks OpenSSL 1.1.
+
+### Healthcheck uses `/proc/*/comm` instead of `pgrep`
+
+`pgrep` (from `procps`) gets auto-removed by `apt-get purge --auto-remove` because it is installed as a dependency alongside `curl`/`unzip`. The healthcheck reads process names directly from `/proc` to avoid requiring any extra package.
+
 ## Configuration
 
 All config lives in `config/` (volume-mounted into the container):

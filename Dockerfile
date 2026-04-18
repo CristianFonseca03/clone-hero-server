@@ -1,7 +1,7 @@
-FROM debian:bookworm-slim
+FROM debian:bullseye-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl unzip libgssapi-krb5-2 procps \
+    ca-certificates curl unzip libgssapi-krb5-2 \
     && curl -fsSL "https://github.com/clonehero-game/releases/releases/download/V1.0.0.4080/CloneHero-standalone_server.zip" -o /tmp/server.zip \
     && unzip /tmp/server.zip "ChStandaloneServer-v1.0.0.4080-final/linux-x64/Server" -d /tmp \
     && mkdir -p /app \
@@ -26,6 +26,6 @@ USER clonehero
 EXPOSE 14242/udp
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD pgrep -x Server > /dev/null || exit 1
+    CMD cat /proc/[0-9]*/comm 2>/dev/null | grep -qxF Server || exit 1
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

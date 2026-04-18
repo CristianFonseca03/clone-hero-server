@@ -12,7 +12,7 @@ services:
     environment:
       - TZ=America/Argentina/Buenos_Aires
     healthcheck:
-      test: ["CMD", "pgrep", "-x", "Server"]
+      test: ["CMD-SHELL", "cat /proc/[0-9]*/comm 2>/dev/null | grep -qxF Server"]
       interval: 30s
       timeout: 5s
       start_period: 10s
